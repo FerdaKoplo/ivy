@@ -76,7 +76,7 @@ export type New${pascal}Record = typeof ${camel}.$inferInsert;
   appendLineIfMissing(
     root,
     'belongings/cellar/src/schema/index.ts',
-    `export * from './${kebab}.js';`,
+    `export * from './${kebab}';`,
     opts,
   );
 }

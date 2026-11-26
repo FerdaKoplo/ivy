@@ -35,7 +35,7 @@ describe('Ivy Steward CLI', () => {
     try {
       const seedFiles = {
         'belongings/ledger/src/index.ts': `export * from './common.js';\n`,
-        'belongings/cellar/src/schema/index.ts': `export * from './users.js';\n`,
+        'belongings/cellar/src/schema/index.ts': `export * from './users';\n`,
         'compartments/kettle-nest/src/app.module.ts': `// ivy:nest-imports\n@Module({\n  imports: [\n    // ivy:nest-modules\n  ],\n})\nexport class AppModule {}\n`,
         'compartments/kettle-express/src/app.ts': `// ivy:express-imports\nexport interface AppDependencies {\n  // ivy:express-deps\n}\nexport function createApp(deps: AppDependencies) {\n  // ivy:express-routes\n}\n`,
         'compartments/kettle-express/src/index.ts': `// ivy:express-index-imports\n// ivy:express-index-services\nconst app = createApp({\n  // ivy:express-index-deps\n});\n`,
