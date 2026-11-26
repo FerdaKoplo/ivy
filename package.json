@@ -1,0 +1,34 @@
+{
+  "name": "ivy",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ivy": "./steward/index.mjs"
+  },
+  "scripts": {
+    "ivy": "node steward/index.mjs",
+    "dev": "turbo dev",
+    "dev:nest": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor",
+    "dev:express": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-express --filter=@ivy/parlor",
+    "build": "turbo build",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test && pnpm test:steward",
+    "test:steward": "node --test steward/ivy.test.mjs",
+    "cellar:generate": "pnpm --filter @ivy/cellar cellar:generate",
+    "cellar:migrate": "pnpm --filter @ivy/cellar cellar:migrate",
+    "cellar:push": "pnpm --filter @ivy/cellar cellar:push",
+    "cellar:studio": "pnpm --filter @ivy/cellar cellar:studio",
+    "db:generate": "pnpm cellar:generate",
+    "db:migrate": "pnpm cellar:migrate",
+    "db:push": "pnpm cellar:push",
+    "db:studio": "pnpm cellar:studio",
+    "make:module": "node steward/index.mjs make:module"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.2"
+  }
+}
