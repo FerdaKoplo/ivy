@@ -40,14 +40,19 @@ export function fail(label, detail = '') {
   console.error(`  ${tone.rose('✗')} ${label}${suffix}`);
 }
 
+const ANSI_RE = /\x1b\[[0-9;]*m/g;
+const visibleLen = (str) => String(str ?? '').replace(ANSI_RE, '').length;
+const padVisible = (str, width) =>
+  String(str ?? '') + ' '.repeat(Math.max(0, width - visibleLen(str)));
+
 export function table(headers, rows) {
   const widths = headers.map((h, col) =>
-    Math.max(h.length, ...rows.map((r) => String(r[col] ?? '').length)),
+    Math.max(visibleLen(h), ...rows.map((r) => visibleLen(r[col]))),
   );
 
   const line = (cols, formatter = (v) => v) =>
     `  ${cols
-      .map((val, i) => formatter(String(val ?? '').padEnd(widths[i])))
+      .map((val, i) => formatter(padVisible(val, widths[i])))
       .join('   ')}`;
 
   console.log(line(headers, (v) => tone.bold(tone.muted(v))));

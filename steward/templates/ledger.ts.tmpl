@@ -1,0 +1,26 @@
+import { z } from 'zod';
+import {
+  createItemResponseSchema,
+  createListResponseSchema,
+} from '../common.js';
+
+export const {{camel}}Schema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(120),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type {{pascal}}Dto = z.infer<typeof {{camel}}Schema>;
+
+export const create{{pascal}}Schema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120),
+});
+
+export type Create{{pascal}}Input = z.infer<typeof create{{pascal}}Schema>;
+
+export const {{camel}}ListResponseSchema = createListResponseSchema({{camel}}Schema);
+export type {{pascal}}ListResponse = z.infer<typeof {{camel}}ListResponseSchema>;
+
+export const {{camel}}ItemResponseSchema = createItemResponseSchema({{camel}}Schema);
+export type {{pascal}}ItemResponse = z.infer<typeof {{camel}}ItemResponseSchema>;

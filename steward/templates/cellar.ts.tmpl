@@ -1,0 +1,11 @@
+import { pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+
+export const {{camel}} = pgTable('{{snake}}', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: varchar('name', { length: 120 }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export type {{pascal}}Record = typeof {{camel}}.$inferSelect;
+export type New{{pascal}}Record = typeof {{camel}}.$inferInsert;

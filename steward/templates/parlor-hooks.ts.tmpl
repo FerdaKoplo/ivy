@@ -1,0 +1,35 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  {{camel}}ItemResponseSchema,
+  {{camel}}ListResponseSchema,
+  type Create{{pascal}}Input,
+} from '@ivy/ledger';
+import { apiFetch } from '@/lib/api-client';
+import { useAppStore } from '@/stores/app-store';
+
+export function use{{pascal}}List() {
+  const kettleTarget = useAppStore((state) => state.kettleTarget);
+
+  return useQuery({
+    queryKey: ['{{kebab}}', kettleTarget],
+    queryFn: () =>
+      apiFetch('/api/{{kebab}}', { schema: {{camel}}ListResponseSchema }),
+  });
+}
+
+export function useCreate{{pascal}}() {
+  const queryClient = useQueryClient();
+  const kettleTarget = useAppStore((state) => state.kettleTarget);
+
+  return useMutation({
+    mutationFn: (input: Create{{pascal}}Input) =>
+      apiFetch('/api/{{kebab}}', {
+        method: 'POST',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['{{kebab}}', kettleTarget] });
+    },
+  });
+}

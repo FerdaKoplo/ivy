@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { create{{pascal}}Schema, type Create{{pascal}}Input } from '@ivy/ledger';
+import {
+  validateBody,
+  validateUuidParam,
+} from '../../common/middleware/validate.js';
+import type { {{pascal}}ServicePort } from './{{kebab}}.service.js';
+
+export function create{{pascal}}Router(service: {{pascal}}ServicePort): Router {
+  const router = Router();
+
+  router.get('/', async (_req, res) => {
+    res.json(await service.list());
+  });
+
+  router.get('/:id', validateUuidParam('id'), async (req, res) => {
+    res.json({ data: await service.findById(String(req.params.id)) });
+  });
+
+  router.post('/', validateBody(create{{pascal}}Schema), async (req, res) => {
+    const item = await service.create(req.body as Create{{pascal}}Input);
+    res.status(201).json({ data: item });
+  });
+
+  return router;
+}

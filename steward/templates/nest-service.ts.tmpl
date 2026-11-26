@@ -1,0 +1,45 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { Create{{pascal}}Input, {{pascal}}Dto } from '@ivy/ledger';
+import { {{camel}}, desc, eq, type IvyDatabase, type {{pascal}}Record } from '@ivy/cellar';
+import { DRIZZLE_DB } from '../../database/database.module';
+
+function toDto(record: {{pascal}}Record): {{pascal}}Dto {
+  return {
+    id: record.id,
+    name: record.name,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+@Injectable()
+export class {{pascal}}Service {
+  constructor(@Inject(DRIZZLE_DB) private readonly db: IvyDatabase) {}
+
+  async list() {
+    const rows = await this.db
+      .select()
+      .from({{camel}})
+      .orderBy(desc({{camel}}.createdAt));
+    return { data: rows.map(toDto), meta: { total: rows.length } };
+  }
+
+  async findById(id: string) {
+    const [row] = await this.db.select().from({{camel}}).where(eq({{camel}}.id, id));
+    if (!row) {
+      throw new NotFoundException(`{{pascal}} ${id} not found`);
+    }
+    return toDto(row);
+  }
+
+  async create(input: Create{{pascal}}Input) {
+    const [created] = await this.db
+      .insert({{camel}})
+      .values({ name: input.name })
+      .returning();
+    if (!created) {
+      throw new Error('Failed to create {{kebab}} record');
+    }
+    return toDto(created);
+  }
+}

@@ -1,0 +1,49 @@
+import type { Create{{pascal}}Input, {{pascal}}Dto } from '@ivy/ledger';
+import { {{camel}}, desc, eq, type IvyDatabase, type {{pascal}}Record } from '@ivy/cellar';
+import { HttpError } from '../../common/errors/http-error.js';
+
+function toDto(record: {{pascal}}Record): {{pascal}}Dto {
+  return {
+    id: record.id,
+    name: record.name,
+    createdAt: record.createdAt.toISOString(),
+    updatedAt: record.updatedAt.toISOString(),
+  };
+}
+
+export interface {{pascal}}ServicePort {
+  list(): Promise<{ data: {{pascal}}Dto[]; meta: { total: number } }>;
+  findById(id: string): Promise<{{pascal}}Dto>;
+  create(input: Create{{pascal}}Input): Promise<{{pascal}}Dto>;
+}
+
+export class {{pascal}}Service implements {{pascal}}ServicePort {
+  constructor(private readonly db: IvyDatabase) {}
+
+  async list() {
+    const rows = await this.db
+      .select()
+      .from({{camel}})
+      .orderBy(desc({{camel}}.createdAt));
+    return { data: rows.map(toDto), meta: { total: rows.length } };
+  }
+
+  async findById(id: string) {
+    const [row] = await this.db.select().from({{camel}}).where(eq({{camel}}.id, id));
+    if (!row) {
+      throw new HttpError(404, `{{pascal}} ${id} not found`, 'NOT_FOUND');
+    }
+    return toDto(row);
+  }
+
+  async create(input: Create{{pascal}}Input) {
+    const [created] = await this.db
+      .insert({{camel}})
+      .values({ name: input.name })
+      .returning();
+    if (!created) {
+      throw new Error('Failed to create {{kebab}} record');
+    }
+    return toDto(created);
+  }
+}

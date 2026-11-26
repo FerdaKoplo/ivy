@@ -1,0 +1,43 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
+import {
+  create{{pascal}}Schema,
+  type Create{{pascal}}Input,
+  type {{pascal}}ItemResponse,
+  type {{pascal}}ListResponse,
+} from '@ivy/ledger';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { {{pascal}}Service } from './{{kebab}}.service';
+
+@Controller('api/{{kebab}}')
+export class {{pascal}}Controller {
+  constructor(
+    @Inject({{pascal}}Service) private readonly service: {{pascal}}Service,
+  ) {}
+
+  @Get()
+  list(): Promise<{{pascal}}ListResponse> {
+    return this.service.list();
+  }
+
+  @Get(':id')
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{{pascal}}ItemResponse> {
+    return { data: await this.service.findById(id) };
+  }
+
+  @Post()
+  async create(
+    @Body(new ZodValidationPipe(create{{pascal}}Schema)) input: Create{{pascal}}Input,
+  ): Promise<{{pascal}}ItemResponse> {
+    return { data: await this.service.create(input) };
+  }
+}

@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { makeModule } from './commands/make.mjs';
 import { collectExpressRoutes, collectNestRoutes } from './commands/routes.mjs';
+import { makeModule } from './generators/module.mjs';
 import { toNames } from './lib/fs-utils.mjs';
+import { renderTemplate } from './lib/template.mjs';
+import { findCommand } from './registry.mjs';
 
 describe('Ivy Steward CLI', () => {
   it('converts kebab-case names consistently', () => {
@@ -15,6 +17,13 @@ describe('Ivy Steward CLI', () => {
       camel: 'teaOrders',
       snake: 'tea_orders',
     });
+  });
+
+  it('renders templates and resolves command aliases from registry', () => {
+    const rendered = renderTemplate('cellar.ts.tmpl', toNames('tea-orders'));
+    assert.match(rendered, /pgTable\('tea_orders'/);
+    assert.equal(findCommand('make:contract')?.name, 'make:ledger');
+    assert.equal(findCommand('db:push')?.name, 'cellar:push');
   });
 
   it('collects routes from both kettle-nest and kettle-express', () => {
