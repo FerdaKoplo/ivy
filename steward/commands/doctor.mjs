@@ -52,15 +52,13 @@ export async function runDoctor(root) {
     issues++;
   }
 
-  const hasEnv = fs.existsSync(path.join(root, '.env'));
-  if (hasEnv) {
+  if (fs.existsSync(path.join(root, '.env'))) {
     ok('.env', 'present');
   } else {
     warn('.env', 'missing (copy from .env.example: cp .env.example .env)');
   }
 
-  const belongings = ['pocket', 'ledger', 'cellar'];
-  for (const item of belongings) {
+  for (const item of ['pocket', 'ledger', 'cellar']) {
     const built = fs.existsSync(
       path.join(root, `belongings/${item}/dist/index.js`),
     );
@@ -69,6 +67,13 @@ export async function runDoctor(root) {
     } else {
       warn(`@ivy/${item}`, 'not built yet (run pnpm build)');
     }
+  }
+
+  if (fs.existsSync(path.join(root, 'belongings/palette/theme.css'))) {
+    ok('@ivy/palette', 'in order');
+  } else {
+    fail('@ivy/palette', 'theme.css missing');
+    issues++;
   }
 
   const fileEnv = readEnvFile(root);

@@ -1,15 +1,21 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Inject,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
   create{{pascal}}Schema,
+  update{{pascal}}Schema,
   type Create{{pascal}}Input,
+  type Update{{pascal}}Input,
   type {{pascal}}ItemResponse,
   type {{pascal}}ListResponse,
 } from '@ivy/ledger';
@@ -39,5 +45,19 @@ export class {{pascal}}Controller {
     @Body(new ZodValidationPipe(create{{pascal}}Schema)) input: Create{{pascal}}Input,
   ): Promise<{{pascal}}ItemResponse> {
     return { data: await this.service.create(input) };
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodValidationPipe(update{{pascal}}Schema)) input: Update{{pascal}}Input,
+  ): Promise<{{pascal}}ItemResponse> {
+    return { data: await this.service.update(id, input) };
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.service.remove(id);
   }
 }

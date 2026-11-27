@@ -3,6 +3,7 @@ import {
   {{camel}}ItemResponseSchema,
   {{camel}}ListResponseSchema,
   type Create{{pascal}}Input,
+  type Update{{pascal}}Input,
 } from '@ivy/ledger';
 import { apiFetch } from '@/lib/api-client';
 import { useAppStore } from '@/stores/app-store';
@@ -28,6 +29,36 @@ export function useCreate{{pascal}}() {
         body: JSON.stringify(input),
         schema: {{camel}}ItemResponseSchema,
       }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['{{kebab}}', kettleTarget] });
+    },
+  });
+}
+
+export function useUpdate{{pascal}}() {
+  const queryClient = useQueryClient();
+  const kettleTarget = useAppStore((state) => state.kettleTarget);
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Update{{pascal}}Input }) =>
+      apiFetch(`/api/{{kebab}}/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['{{kebab}}', kettleTarget] });
+    },
+  });
+}
+
+export function useDelete{{pascal}}() {
+  const queryClient = useQueryClient();
+  const kettleTarget = useAppStore((state) => state.kettleTarget);
+
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/api/{{kebab}}/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['{{kebab}}', kettleTarget] });
     },

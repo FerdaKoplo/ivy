@@ -6,7 +6,25 @@ import { commands, findCommand } from './registry.mjs';
 const root = process.cwd();
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
-const [commandName, arg1] = args.filter((arg) => !arg.startsWith('--'));
+
+function readFlag(name) {
+  const prefix = `--${name}=`;
+  const inline = args.find((a) => a.startsWith(prefix));
+  if (inline) return inline.slice(prefix.length);
+  const idx = args.indexOf(`--${name}`);
+  return idx !== -1 ? args[idx + 1] : undefined;
+}
+
+const parlor = readFlag('parlor');
+const positional = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--parlor') {
+    i++;
+    continue;
+  }
+  if (!args[i].startsWith('--')) positional.push(args[i]);
+}
+const [commandName, arg1, arg2] = positional;
 
 function printList() {
   say('Available commands (run via "pnpm ivy <command>"):');
@@ -16,7 +34,7 @@ function printList() {
     commands.map((cmd) => [tone.sage(cmd.usage), cmd.description]),
   );
   console.log('');
-  say('Options: --dry-run (preview file changes on make:* commands)');
+  say('Options: --dry-run, --parlor <react|vue|svelte|all>');
 }
 
 async function main() {
@@ -40,7 +58,7 @@ async function main() {
     process.exit(1);
   }
 
-  await command.run({ root, arg1, dryRun });
+  await command.run({ root, arg1, arg2, dryRun, parlor });
 }
 
 main().catch((error) => {

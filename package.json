@@ -11,8 +11,11 @@
   "scripts": {
     "ivy": "node steward/index.mjs",
     "dev": "turbo dev",
-    "dev:nest": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor",
-    "dev:express": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-express --filter=@ivy/parlor",
+    "dev:nest": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-react",
+    "dev:express": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-express --filter=@ivy/parlor-react",
+    "dev:react": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-react",
+    "dev:vue": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-vue",
+    "dev:svelte": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-svelte",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
     "test": "turbo test && pnpm test:steward",

@@ -17,7 +17,7 @@ export function App() {
             <div className="flex items-center gap-2">
               <span className="text-emerald-700" aria-hidden="true">◆</span>
               <h1 className="text-xl font-semibold tracking-tight">Ivy</h1>
-              <Badge variant="outline">Tea Party · Parlor</Badge>
+              <Badge variant="outline">Tea Party · Parlor React</Badge>
             </div>
             <p className="text-xs text-muted-foreground">
               Calm, modular TypeScript starter · Parlor + Kettles + Ledger + Cellar

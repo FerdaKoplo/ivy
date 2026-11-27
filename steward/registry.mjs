@@ -1,6 +1,7 @@
 import { runAbout } from './commands/about.mjs';
 import { runDoctor } from './commands/doctor.mjs';
 import { runRoutes } from './commands/routes.mjs';
+import { runSelect } from './commands/select.mjs';
 import { runScript, runServe } from './commands/serve.mjs';
 import { makeCellar } from './generators/cellar.mjs';
 import { makeLedger } from './generators/ledger.mjs';
@@ -11,7 +12,7 @@ export const commands = [
   {
     name: 'about',
     usage: 'about',
-    description: 'Display Ivy compartments & belongings',
+    description: 'Display active Ivy compartments & belongings',
     run: ({ root }) => runAbout(root),
   },
   {
@@ -28,15 +29,23 @@ export const commands = [
   },
   {
     name: 'serve',
-    usage: 'serve [nest|express|all]',
-    description: 'Start Parlor + chosen Kettle(s)',
+    usage: 'serve [react|vue|svelte|nest|express|all]',
+    description: 'Start Parlor and Kettle dev servers',
     run: ({ root, arg1 }) => runServe(root, arg1 ?? 'all'),
   },
   {
+    name: 'select',
+    aliases: ['prune'],
+    usage: 'select <react|vue|svelte> <nest|express>',
+    description: 'Keep one Parlor + one Kettle and prune the rest',
+    run: ({ root, arg1, arg2, dryRun }) => runSelect(root, arg1, arg2, { dryRun }),
+  },
+  {
     name: 'make:module',
+    aliases: ['make:resource'],
     usage: 'make:module <name>',
-    description: 'Scaffold & wire full-stack module (--dry-run)',
-    run: ({ root, arg1, dryRun }) => makeModule(root, arg1, { dryRun }),
+    description: 'Scaffold & wire full-CRUD module + specs across layers',
+    run: ({ root, arg1, dryRun, parlor }) => makeModule(root, arg1, { dryRun, parlor }),
   },
   {
     name: 'make:ledger',
@@ -56,14 +65,15 @@ export const commands = [
     name: 'make:parlor',
     aliases: ['make:feature'],
     usage: 'make:parlor <name>',
-    description: 'Create Parlor TanStack Query hooks',
-    run: ({ root, arg1, dryRun }) => makeParlorFeature(root, arg1, { dryRun }),
+    description: 'Create TanStack Query CRUD hooks for active Parlor(s)',
+    run: ({ root, arg1, dryRun, parlor }) =>
+      makeParlorFeature(root, arg1, { dryRun, parlor }),
   },
   {
     name: 'make:store',
     usage: 'make:store <name>',
-    description: 'Create Zustand store in @ivy/parlor',
-    run: ({ root, arg1, dryRun }) => makeStore(root, arg1, { dryRun }),
+    description: 'Create store (Zustand / Pinia / Svelte) in active Parlor(s)',
+    run: ({ root, arg1, dryRun, parlor }) => makeStore(root, arg1, { dryRun, parlor }),
   },
   ...['generate', 'migrate', 'push', 'studio'].map((action) => ({
     name: `cellar:${action}`,

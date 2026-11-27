@@ -1,12 +1,19 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { insertBeforeMarker, toNames, writeOnce } from '../lib/fs-utils.mjs';
 import { renderTemplate } from '../lib/template.mjs';
 
 export function makeKettleExpress(root, rawName, opts = {}) {
+  if (!fs.existsSync(path.join(root, 'compartments/kettle-express'))) {
+    return;
+  }
+
   const names = toNames(rawName);
   const base = `compartments/kettle-express/src/modules/${names.kebab}/${names.kebab}`;
 
   writeOnce(root, `${base}.service.ts`, renderTemplate('express-service.ts.tmpl', names), opts);
   writeOnce(root, `${base}.router.ts`, renderTemplate('express-router.ts.tmpl', names), opts);
+  writeOnce(root, `${base}.spec.ts`, renderTemplate('express-spec.ts.tmpl', names), opts);
 
   insertBeforeMarker(
     root,

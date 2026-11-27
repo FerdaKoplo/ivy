@@ -1,0 +1,12 @@
+import { defineStore } from 'pinia';
+import { ref } from 'vue';
+
+export const use{{pascal}}Store = defineStore('{{kebab}}', () => {
+  const selectedId = ref<string | null>(null);
+
+  function setSelectedId(id: string | null) {
+    selectedId.value = id;
+  }
+
+  return { selectedId, setSelectedId };
+});

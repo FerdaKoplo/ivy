@@ -1,0 +1,73 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
+import {
+  {{camel}}ItemResponseSchema,
+  {{camel}}ListResponseSchema,
+  type Create{{pascal}}Input,
+  type Update{{pascal}}Input,
+} from '@ivy/ledger';
+import { storeToRefs } from 'pinia';
+import { apiFetch } from '@/lib/api-client';
+import { useAppStore } from '@/stores/app-store';
+
+export function use{{pascal}}List() {
+  const { kettleTarget } = storeToRefs(useAppStore());
+
+  return useQuery({
+    queryKey: ['{{kebab}}', kettleTarget],
+    queryFn: () =>
+      apiFetch('/api/{{kebab}}', { schema: {{camel}}ListResponseSchema }),
+  });
+}
+
+export function useCreate{{pascal}}() {
+  const queryClient = useQueryClient();
+  const { kettleTarget } = storeToRefs(useAppStore());
+
+  return useMutation({
+    mutationFn: (input: Create{{pascal}}Input) =>
+      apiFetch('/api/{{kebab}}', {
+        method: 'POST',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', kettleTarget.value],
+      });
+    },
+  });
+}
+
+export function useUpdate{{pascal}}() {
+  const queryClient = useQueryClient();
+  const { kettleTarget } = storeToRefs(useAppStore());
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Update{{pascal}}Input }) =>
+      apiFetch(`/api/{{kebab}}/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', kettleTarget.value],
+      });
+    },
+  });
+}
+
+export function useDelete{{pascal}}() {
+  const queryClient = useQueryClient();
+  const { kettleTarget } = storeToRefs(useAppStore());
+
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/api/{{kebab}}/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', kettleTarget.value],
+      });
+    },
+  });
+}

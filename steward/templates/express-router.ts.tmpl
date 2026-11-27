@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { create{{pascal}}Schema, type Create{{pascal}}Input } from '@ivy/ledger';
+import {
+  create{{pascal}}Schema,
+  update{{pascal}}Schema,
+  type Create{{pascal}}Input,
+  type Update{{pascal}}Input,
+} from '@ivy/ledger';
 import {
   validateBody,
   validateUuidParam,
@@ -20,6 +25,24 @@ export function create{{pascal}}Router(service: {{pascal}}ServicePort): Router {
   router.post('/', validateBody(create{{pascal}}Schema), async (req, res) => {
     const item = await service.create(req.body as Create{{pascal}}Input);
     res.status(201).json({ data: item });
+  });
+
+  router.patch(
+    '/:id',
+    validateUuidParam('id'),
+    validateBody(update{{pascal}}Schema),
+    async (req, res) => {
+      const item = await service.update(
+        String(req.params.id),
+        req.body as Update{{pascal}}Input,
+      );
+      res.json({ data: item });
+    },
+  );
+
+  router.delete('/:id', validateUuidParam('id'), async (req, res) => {
+    await service.remove(String(req.params.id));
+    res.status(204).send();
   });
 
   return router;

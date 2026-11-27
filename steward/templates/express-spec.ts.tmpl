@@ -1,0 +1,38 @@
+import express from 'express';
+import request from 'supertest';
+import { describe, expect, it, vi } from 'vitest';
+import { errorHandler } from '../../common/middleware/error-handler.js';
+import { create{{pascal}}Router } from './{{kebab}}.router.js';
+import type { {{pascal}}ServicePort } from './{{kebab}}.service.js';
+
+describe('{{kebab}} router', () => {
+  const sample = {
+    id: '22222222-2222-4222-8222-222222222222',
+    name: 'Sample {{pascal}}',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  function makeApp() {
+    const service: {{pascal}}ServicePort = {
+      list: vi.fn().mockResolvedValue({ data: [sample], meta: { total: 1 } }),
+      findById: vi.fn().mockResolvedValue(sample),
+      create: vi.fn().mockResolvedValue(sample),
+      update: vi.fn().mockResolvedValue({ ...sample, name: 'Updated' }),
+      remove: vi.fn().mockResolvedValue(undefined),
+    };
+    const app = express();
+    app.use(express.json());
+    app.use('/api/{{kebab}}', create{{pascal}}Router(service));
+    app.use(errorHandler);
+    return app;
+  }
+
+  it('handles list, create, update, and delete', async () => {
+    const app = makeApp();
+    expect((await request(app).get('/api/{{kebab}}')).status).toBe(200);
+    expect((await request(app).post('/api/{{kebab}}').send({ name: sample.name })).status).toBe(201);
+    expect((await request(app).patch(`/api/{{kebab}}/${sample.id}`).send({ name: 'Updated' })).status).toBe(200);
+    expect((await request(app).delete(`/api/{{kebab}}/${sample.id}`)).status).toBe(204);
+  });
+});

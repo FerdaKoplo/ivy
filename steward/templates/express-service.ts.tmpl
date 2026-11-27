@@ -1,4 +1,8 @@
-import type { Create{{pascal}}Input, {{pascal}}Dto } from '@ivy/ledger';
+import type {
+  Create{{pascal}}Input,
+  Update{{pascal}}Input,
+  {{pascal}}Dto,
+} from '@ivy/ledger';
 import { {{camel}}, desc, eq, type IvyDatabase, type {{pascal}}Record } from '@ivy/cellar';
 import { HttpError } from '../../common/errors/http-error.js';
 
@@ -15,6 +19,8 @@ export interface {{pascal}}ServicePort {
   list(): Promise<{ data: {{pascal}}Dto[]; meta: { total: number } }>;
   findById(id: string): Promise<{{pascal}}Dto>;
   create(input: Create{{pascal}}Input): Promise<{{pascal}}Dto>;
+  update(id: string, input: Update{{pascal}}Input): Promise<{{pascal}}Dto>;
+  remove(id: string): Promise<void>;
 }
 
 export class {{pascal}}Service implements {{pascal}}ServicePort {
@@ -45,5 +51,27 @@ export class {{pascal}}Service implements {{pascal}}ServicePort {
       throw new Error('Failed to create {{kebab}} record');
     }
     return toDto(created);
+  }
+
+  async update(id: string, input: Update{{pascal}}Input) {
+    const [updated] = await this.db
+      .update({{camel}})
+      .set({ ...input, updatedAt: new Date() })
+      .where(eq({{camel}}.id, id))
+      .returning();
+    if (!updated) {
+      throw new HttpError(404, `{{pascal}} ${id} not found`, 'NOT_FOUND');
+    }
+    return toDto(updated);
+  }
+
+  async remove(id: string) {
+    const [deleted] = await this.db
+      .delete({{camel}})
+      .where(eq({{camel}}.id, id))
+      .returning({ id: {{camel}}.id });
+    if (!deleted) {
+      throw new HttpError(404, `{{pascal}} ${id} not found`, 'NOT_FOUND');
+    }
   }
 }

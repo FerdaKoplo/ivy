@@ -19,6 +19,9 @@ export const create{{pascal}}Schema = z.object({
 
 export type Create{{pascal}}Input = z.infer<typeof create{{pascal}}Schema>;
 
+export const update{{pascal}}Schema = create{{pascal}}Schema.partial();
+export type Update{{pascal}}Input = z.infer<typeof update{{pascal}}Schema>;
+
 export const {{camel}}ListResponseSchema = createListResponseSchema({{camel}}Schema);
 export type {{pascal}}ListResponse = z.infer<typeof {{camel}}ListResponseSchema>;
 

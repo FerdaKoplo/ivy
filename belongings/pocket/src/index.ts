@@ -8,7 +8,9 @@ export const backendEnvSchema = z.object({
     .default('postgresql://ivy:ivy_password@localhost:5432/ivy_db'),
   NEST_PORT: z.coerce.number().int().positive().default(3001),
   EXPRESS_PORT: z.coerce.number().int().positive().default(3002),
-  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  CORS_ORIGIN: z
+    .string()
+    .default('http://localhost:5173,http://localhost:5174,http://localhost:5175'),
 });
 
 export type BackendEnv = z.infer<typeof backendEnvSchema>;

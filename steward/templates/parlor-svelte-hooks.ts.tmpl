@@ -1,0 +1,74 @@
+import {
+  createMutation,
+  createQuery,
+  useQueryClient,
+} from '@tanstack/svelte-query';
+import {
+  {{camel}}ItemResponseSchema,
+  {{camel}}ListResponseSchema,
+  type Create{{pascal}}Input,
+  type Update{{pascal}}Input,
+} from '@ivy/ledger';
+import { derived, get } from 'svelte/store';
+import { apiFetch } from '@/lib/api-client';
+import { kettleTarget } from '@/stores/app-store';
+
+export function create{{pascal}}ListQuery() {
+  return createQuery(
+    derived(kettleTarget, ($target) => ({
+      queryKey: ['{{kebab}}', $target],
+      queryFn: () =>
+        apiFetch('/api/{{kebab}}', { schema: {{camel}}ListResponseSchema }),
+    })),
+  );
+}
+
+export function createCreate{{pascal}}Mutation() {
+  const queryClient = useQueryClient();
+
+  return createMutation({
+    mutationFn: (input: Create{{pascal}}Input) =>
+      apiFetch('/api/{{kebab}}', {
+        method: 'POST',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', get(kettleTarget)],
+      });
+    },
+  });
+}
+
+export function createUpdate{{pascal}}Mutation() {
+  const queryClient = useQueryClient();
+
+  return createMutation({
+    mutationFn: ({ id, input }: { id: string; input: Update{{pascal}}Input }) =>
+      apiFetch(`/api/{{kebab}}/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+        schema: {{camel}}ItemResponseSchema,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', get(kettleTarget)],
+      });
+    },
+  });
+}
+
+export function createDelete{{pascal}}Mutation() {
+  const queryClient = useQueryClient();
+
+  return createMutation({
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/api/{{kebab}}/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['{{kebab}}', get(kettleTarget)],
+      });
+    },
+  });
+}

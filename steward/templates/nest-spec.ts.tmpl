@@ -1,0 +1,31 @@
+import 'reflect-metadata';
+import { describe, expect, it, vi } from 'vitest';
+import { {{pascal}}Controller } from './{{kebab}}.controller';
+import type { {{pascal}}Service } from './{{kebab}}.service';
+
+describe('{{pascal}}Controller', () => {
+  const sample = {
+    id: '11111111-1111-4111-8111-111111111111',
+    name: 'Sample {{pascal}}',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  it('delegates CRUD actions to {{pascal}}Service', async () => {
+    const service = {
+      list: vi.fn().mockResolvedValue({ data: [sample], meta: { total: 1 } }),
+      findById: vi.fn().mockResolvedValue(sample),
+      create: vi.fn().mockResolvedValue(sample),
+      update: vi.fn().mockResolvedValue({ ...sample, name: 'Updated' }),
+      remove: vi.fn().mockResolvedValue(undefined),
+    } as unknown as {{pascal}}Service;
+
+    const controller = new {{pascal}}Controller(service);
+
+    expect((await controller.list()).meta.total).toBe(1);
+    expect((await controller.findOne(sample.id)).data.id).toBe(sample.id);
+    expect((await controller.create({ name: sample.name })).data.name).toBe(sample.name);
+    expect((await controller.update(sample.id, { name: 'Updated' })).data.name).toBe('Updated');
+    await expect(controller.remove(sample.id)).resolves.toBeUndefined();
+  });
+});
