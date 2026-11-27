@@ -1,6 +1,6 @@
 import type { ApiError } from '@ivy/ledger';
 import type { ZodSchema } from 'zod';
-import { getKettleBaseUrl } from '@/stores/app-store';
+import { getKettleBaseUrl } from '../stores/app-store';
 
 export class ApiClientError extends Error {
   constructor(

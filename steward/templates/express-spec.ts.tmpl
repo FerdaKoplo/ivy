@@ -1,9 +1,9 @@
 import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { errorHandler } from '../../common/middleware/error-handler.js';
-import { create{{pascal}}Router } from './{{kebab}}.router.js';
-import type { {{pascal}}ServicePort } from './{{kebab}}.service.js';
+import { errorHandler } from '@kettle-express/common/middleware/error-handler';
+import { create{{pascal}}Router } from '@kettle-express/modules/{{kebab}}/{{kebab}}.router';
+import type { {{pascal}}ServicePort } from '@kettle-express/modules/{{kebab}}/{{kebab}}.service';
 
 describe('{{kebab}} router', () => {
   const sample = {

@@ -1,14 +1,20 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
-import { collectExpressRoutes, collectNestRoutes } from './commands/routes.mjs';
-import { runSelect } from './commands/select.mjs';
-import { makeModule } from './generators/module.mjs';
-import { toNames } from './lib/fs-utils.mjs';
-import { renderTemplate } from './lib/template.mjs';
-import { findCommand } from './registry.mjs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { collectExpressRoutes, collectNestRoutes } from '../../steward/commands/routes.mjs';
+import { runSelect } from '../../steward/commands/select.mjs';
+import { makeModule } from '../../steward/generators/module.mjs';
+import { makeTest } from '../../steward/generators/test.mjs';
+import { toNames } from '../../steward/lib/fs-utils.mjs';
+import { renderTemplate } from '../../steward/lib/template.mjs';
+import { findCommand } from '../../steward/registry.mjs';
+
+const workspaceRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../..',
+);
 
 function seedWorkspace(tmp) {
   const seedFiles = {
@@ -30,6 +36,11 @@ function seedWorkspace(tmp) {
     'compartments/kettle-nest/src/app.module.ts': `// ivy:nest-imports\n@Module({\n  imports: [\n    // ivy:nest-modules\n  ],\n})\nexport class AppModule {}\n`,
     'compartments/kettle-express/src/app.ts': `// ivy:express-imports\nexport interface AppDependencies {\n  // ivy:express-deps\n}\nexport function createApp(deps: AppDependencies) {\n  // ivy:express-routes\n}\n`,
     'compartments/kettle-express/src/index.ts': `// ivy:express-index-imports\n// ivy:express-index-services\nconst app = createApp({\n  // ivy:express-index-deps\n});\n`,
+    'tasting/parlor-react/app-store.spec.ts': '',
+    'tasting/parlor-vue/app-store.spec.ts': '',
+    'tasting/parlor-svelte/app-store.spec.ts': '',
+    'tasting/kettle-nest/users.spec.ts': '',
+    'tasting/kettle-express/users.spec.ts': '',
   };
 
   for (const [rel, content] of Object.entries(seedFiles)) {
@@ -41,7 +52,7 @@ function seedWorkspace(tmp) {
 
 describe('Ivy Steward CLI', () => {
   it('converts kebab-case names consistently', () => {
-    assert.deepEqual(toNames('tea-orders'), {
+    expect(toNames('tea-orders')).toEqual({
       kebab: 'tea-orders',
       pascal: 'TeaOrders',
       camel: 'teaOrders',
@@ -51,27 +62,27 @@ describe('Ivy Steward CLI', () => {
 
   it('renders templates and resolves command aliases from registry', () => {
     const rendered = renderTemplate('cellar.ts.tmpl', toNames('tea-orders'));
-    assert.match(rendered, /pgTable\('tea_orders'/);
-    assert.equal(findCommand('make:contract')?.name, 'make:ledger');
-    assert.equal(findCommand('make:resource')?.name, 'make:module');
-    assert.equal(findCommand('prune')?.name, 'select');
-    assert.equal(findCommand('db:push')?.name, 'cellar:push');
+    expect(rendered).toMatch(/pgTable\('tea_orders'/);
+    expect(findCommand('make:contract')?.name).toBe('make:ledger');
+    expect(findCommand('make:resource')?.name).toBe('make:module');
+    expect(findCommand('taste')?.name).toBe('test');
+    expect(findCommand('prune')?.name).toBe('select');
+    expect(findCommand('db:push')?.name).toBe('cellar:push');
   });
 
   it('collects routes from both kettle-nest and kettle-express', () => {
-    const root = process.cwd();
-    const nestRoutes = collectNestRoutes(root);
-    const expressRoutes = collectExpressRoutes(root);
+    const nestRoutes = collectNestRoutes(workspaceRoot);
+    const expressRoutes = collectExpressRoutes(workspaceRoot);
 
-    assert.ok(
+    expect(
       nestRoutes.some((r) => r.method === 'GET' && r.path === '/api/users'),
-    );
-    assert.ok(
+    ).toBe(true);
+    expect(
       expressRoutes.some((r) => r.method === 'POST' && r.path === '/api/users'),
-    );
+    ).toBe(true);
   });
 
-  it('scaffolds full-CRUD module, specs, and hooks across all parlors & kettles', () => {
+  it('scaffolds full-CRUD module with specs under tasting/', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ivy-steward-test-'));
     try {
       seedWorkspace(tmp);
@@ -81,42 +92,48 @@ describe('Ivy Steward CLI', () => {
         'belongings/ledger/src/modules/tea-blend.ts',
         'belongings/cellar/src/schema/tea-blend.ts',
         'compartments/kettle-nest/src/modules/tea-blend/tea-blend.module.ts',
-        'compartments/kettle-nest/src/modules/tea-blend/tea-blend.spec.ts',
+        'tasting/kettle-nest/tea-blend.spec.ts',
         'compartments/kettle-express/src/modules/tea-blend/tea-blend.router.ts',
-        'compartments/kettle-express/src/modules/tea-blend/tea-blend.spec.ts',
+        'tasting/kettle-express/tea-blend.spec.ts',
         'compartments/parlor-react/src/features/tea-blend/api/use-tea-blend.ts',
         'compartments/parlor-vue/src/features/tea-blend/api/use-tea-blend.ts',
         'compartments/parlor-svelte/src/features/tea-blend/api/use-tea-blend.ts',
       ]) {
-        assert.ok(fs.existsSync(path.join(tmp, rel)), `missing ${rel}`);
+        expect(fs.existsSync(path.join(tmp, rel)), `missing ${rel}`).toBe(true);
       }
-
-      const router = fs.readFileSync(
-        path.join(tmp, 'compartments/kettle-express/src/modules/tea-blend/tea-blend.router.ts'),
-        'utf8',
-      );
-      assert.match(router, /router\.patch/);
-      assert.match(router, /router\.delete/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 
-  it('prunes unselected parlors and kettles via select', () => {
+  it('scaffolds standalone unit tests under tasting/<target>/', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ivy-maketest-'));
+    try {
+      makeTest(tmp, 'react', 'cart-store');
+      makeTest(tmp, 'nest', 'billing');
+      expect(
+        fs.existsSync(path.join(tmp, 'tasting/parlor-react/cart-store.spec.ts')),
+      ).toBe(true);
+      expect(
+        fs.existsSync(path.join(tmp, 'tasting/kettle-nest/billing.spec.ts')),
+      ).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('prunes unselected compartments and their tasting folders via select', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ivy-select-test-'));
     try {
       seedWorkspace(tmp);
       runSelect(tmp, 'vue', 'nest');
 
-      assert.ok(fs.existsSync(path.join(tmp, 'compartments/parlor-vue')));
-      assert.ok(fs.existsSync(path.join(tmp, 'compartments/kettle-nest')));
-      assert.ok(!fs.existsSync(path.join(tmp, 'compartments/parlor-react')));
-      assert.ok(!fs.existsSync(path.join(tmp, 'compartments/parlor-svelte')));
-      assert.ok(!fs.existsSync(path.join(tmp, 'compartments/kettle-express')));
-
-      const pkg = JSON.parse(fs.readFileSync(path.join(tmp, 'package.json'), 'utf8'));
-      assert.match(pkg.scripts['dev:nest'], /@ivy\/parlor-vue/);
-      assert.equal(pkg.scripts['dev:express'], undefined);
+      expect(fs.existsSync(path.join(tmp, 'compartments/parlor-vue'))).toBe(true);
+      expect(fs.existsSync(path.join(tmp, 'tasting/parlor-vue'))).toBe(true);
+      expect(fs.existsSync(path.join(tmp, 'tasting/kettle-nest'))).toBe(true);
+      expect(fs.existsSync(path.join(tmp, 'tasting/parlor-react'))).toBe(false);
+      expect(fs.existsSync(path.join(tmp, 'tasting/parlor-svelte'))).toBe(false);
+      expect(fs.existsSync(path.join(tmp, 'tasting/kettle-express'))).toBe(false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

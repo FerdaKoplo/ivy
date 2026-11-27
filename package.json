@@ -1,6 +1,7 @@
 {
   "name": "ivy",
   "private": true,
+  "license": "MIT",
   "packageManager": "pnpm@10.28.2",
   "engines": {
     "node": ">=22.0.0"
@@ -18,8 +19,14 @@
     "dev:svelte": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-svelte",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
-    "test": "turbo test && pnpm test:steward",
-    "test:steward": "node --test steward/ivy.test.mjs",
+    "test": "turbo test",
+    "test:nest": "node steward/index.mjs test nest",
+    "test:express": "node steward/index.mjs test express",
+    "test:react": "node steward/index.mjs test react",
+    "test:vue": "node steward/index.mjs test vue",
+    "test:svelte": "node steward/index.mjs test svelte",
+    "test:ledger": "node steward/index.mjs test ledger",
+    "test:steward": "node steward/index.mjs test steward",
     "cellar:generate": "pnpm --filter @ivy/cellar cellar:generate",
     "cellar:migrate": "pnpm --filter @ivy/cellar cellar:migrate",
     "cellar:push": "pnpm --filter @ivy/cellar cellar:push",

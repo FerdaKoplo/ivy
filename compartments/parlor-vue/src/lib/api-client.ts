@@ -1,6 +1,6 @@
 import type { ApiError } from '@ivy/ledger';
 import type { ZodSchema } from 'zod';
-import { useAppStore } from '@/stores/app-store';
+import { useAppStore } from '../stores/app-store';
 
 export class ApiClientError extends Error {
   constructor(

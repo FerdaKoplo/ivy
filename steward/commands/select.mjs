@@ -16,8 +16,14 @@ export function runSelect(root, parlor, kettle, { dryRun = false } = {}) {
   }
 
   const removeDirs = [
-    ...VALID_PARLORS.filter((p) => p !== parlor).map((p) => `compartments/parlor-${p}`),
-    ...VALID_KETTLES.filter((k) => k !== kettle).map((k) => `compartments/kettle-${k}`),
+    ...VALID_PARLORS.filter((p) => p !== parlor).flatMap((p) => [
+      `compartments/parlor-${p}`,
+      `tasting/parlor-${p}`,
+    ]),
+    ...VALID_KETTLES.filter((k) => k !== kettle).flatMap((k) => [
+      `compartments/kettle-${k}`,
+      `tasting/kettle-${k}`,
+    ]),
   ];
 
   for (const rel of removeDirs) {

@@ -53,6 +53,7 @@ export function runAbout(root) {
       ['Belonging', '@ivy/cellar', 'Drizzle ORM + PostgreSQL 16 schemas', 'belongings/cellar'],
       ['Belonging', '@ivy/pocket', 'Zod-validated environment settings', 'belongings/pocket'],
       ['Belonging', '@ivy/palette', 'Shared Tailwind v4 OKLCH theme tokens', 'belongings/palette'],
+      ['Tasting', '@ivy/tasting', 'Unified Vitest suites for every layer', 'tasting/'],
       ['Steward', 'ivy', 'Artisan-style generators & checks', 'steward/'],
     ],
   );

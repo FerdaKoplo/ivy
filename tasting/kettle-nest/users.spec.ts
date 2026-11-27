@@ -1,10 +1,10 @@
 import 'reflect-metadata';
-import { describe, expect, it, vi } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
 import { createUserSchema } from '@ivy/ledger';
-import { ZodValidationPipe } from './common/pipes/zod-validation.pipe';
-import { UsersController } from './modules/users/users.controller';
-import type { UsersService } from './modules/users/users.service';
+import { ZodValidationPipe } from '@kettle-nest/common/pipes/zod-validation.pipe';
+import { UsersController } from '@kettle-nest/modules/users/users.controller';
+import type { UsersService } from '@kettle-nest/modules/users/users.service';
 
 describe('kettle-nest', () => {
   it('validates body via ZodValidationPipe', () => {

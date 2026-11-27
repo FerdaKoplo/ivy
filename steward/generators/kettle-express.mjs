@@ -13,7 +13,12 @@ export function makeKettleExpress(root, rawName, opts = {}) {
 
   writeOnce(root, `${base}.service.ts`, renderTemplate('express-service.ts.tmpl', names), opts);
   writeOnce(root, `${base}.router.ts`, renderTemplate('express-router.ts.tmpl', names), opts);
-  writeOnce(root, `${base}.spec.ts`, renderTemplate('express-spec.ts.tmpl', names), opts);
+  writeOnce(
+    root,
+    `tasting/kettle-express/${names.kebab}.spec.ts`,
+    renderTemplate('express-spec.ts.tmpl', names),
+    opts,
+  );
 
   insertBeforeMarker(
     root,

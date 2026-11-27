@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "allowJs": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@kettle-nest/*": ["../compartments/kettle-nest/src/*"],
+      "@kettle-express/*": ["../compartments/kettle-express/src/*"],
+      "@parlor-react/*": ["../compartments/parlor-react/src/*"],
+      "@parlor-vue/*": ["../compartments/parlor-vue/src/*"],
+      "@parlor-svelte/*": ["../compartments/parlor-svelte/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.d.ts"]
+}

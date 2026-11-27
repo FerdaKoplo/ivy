@@ -3,16 +3,18 @@ import { runDoctor } from './commands/doctor.mjs';
 import { runRoutes } from './commands/routes.mjs';
 import { runSelect } from './commands/select.mjs';
 import { runScript, runServe } from './commands/serve.mjs';
+import { runTest } from './commands/test.mjs';
 import { makeCellar } from './generators/cellar.mjs';
 import { makeLedger } from './generators/ledger.mjs';
 import { makeModule } from './generators/module.mjs';
 import { makeParlorFeature, makeStore } from './generators/parlor.mjs';
+import { makeTest } from './generators/test.mjs';
 
 export const commands = [
   {
     name: 'about',
     usage: 'about',
-    description: 'Display active Ivy compartments & belongings',
+    description: 'Display active Ivy compartments, belongings, & tasting',
     run: ({ root }) => runAbout(root),
   },
   {
@@ -34,6 +36,13 @@ export const commands = [
     run: ({ root, arg1 }) => runServe(root, arg1 ?? 'all'),
   },
   {
+    name: 'test',
+    aliases: ['taste'],
+    usage: 'test [nest|express|react|vue|svelte|ledger|steward]',
+    description: 'Run unified unit tests from tasting/ (--watch)',
+    run: ({ root, rest, watch }) => runTest(root, rest, { watch }),
+  },
+  {
     name: 'select',
     aliases: ['prune'],
     usage: 'select <react|vue|svelte> <nest|express>',
@@ -44,8 +53,15 @@ export const commands = [
     name: 'make:module',
     aliases: ['make:resource'],
     usage: 'make:module <name>',
-    description: 'Scaffold & wire full-CRUD module + specs across layers',
+    description: 'Scaffold & wire full-CRUD module + tasting specs',
     run: ({ root, arg1, dryRun, parlor }) => makeModule(root, arg1, { dryRun, parlor }),
+  },
+  {
+    name: 'make:test',
+    aliases: ['make:spec'],
+    usage: 'make:test <target> <name>',
+    description: 'Scaffold a unit test file inside tasting/<target>/',
+    run: ({ root, arg1, arg2, dryRun }) => makeTest(root, arg1, arg2, { dryRun }),
   },
   {
     name: 'make:ledger',

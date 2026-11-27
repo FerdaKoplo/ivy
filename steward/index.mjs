@@ -6,6 +6,7 @@ import { commands, findCommand } from './registry.mjs';
 const root = process.cwd();
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
+const watch = args.includes('--watch') || args.includes('-w');
 
 function readFlag(name) {
   const prefix = `--${name}=`;
@@ -22,9 +23,10 @@ for (let i = 0; i < args.length; i++) {
     i++;
     continue;
   }
-  if (!args[i].startsWith('--')) positional.push(args[i]);
+  if (!args[i].startsWith('-')) positional.push(args[i]);
 }
-const [commandName, arg1, arg2] = positional;
+const [commandName, ...rest] = positional;
+const [arg1, arg2] = rest;
 
 function printList() {
   say('Available commands (run via "pnpm ivy <command>"):');
@@ -34,7 +36,7 @@ function printList() {
     commands.map((cmd) => [tone.sage(cmd.usage), cmd.description]),
   );
   console.log('');
-  say('Options: --dry-run, --parlor <react|vue|svelte|all>');
+  say('Options: --dry-run, --watch, --parlor <react|vue|svelte|all>');
 }
 
 async function main() {
@@ -58,7 +60,7 @@ async function main() {
     process.exit(1);
   }
 
-  await command.run({ root, arg1, arg2, dryRun, parlor });
+  await command.run({ root, arg1, arg2, rest, dryRun, watch, parlor });
 }
 
 main().catch((error) => {

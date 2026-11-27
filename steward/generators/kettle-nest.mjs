@@ -14,7 +14,12 @@ export function makeKettleNest(root, rawName, opts = {}) {
   writeOnce(root, `${base}.service.ts`, renderTemplate('nest-service.ts.tmpl', names), opts);
   writeOnce(root, `${base}.controller.ts`, renderTemplate('nest-controller.ts.tmpl', names), opts);
   writeOnce(root, `${base}.module.ts`, renderTemplate('nest-module.ts.tmpl', names), opts);
-  writeOnce(root, `${base}.spec.ts`, renderTemplate('nest-spec.ts.tmpl', names), opts);
+  writeOnce(
+    root,
+    `tasting/kettle-nest/${names.kebab}.spec.ts`,
+    renderTemplate('nest-spec.ts.tmpl', names),
+    opts,
+  );
 
   insertBeforeMarker(
     root,

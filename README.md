@@ -35,6 +35,20 @@ All three Parlors share the same visual theme from `@ivy/palette` and uphold the
 | **`pocket`** | `@ivy/pocket` | Zod-validated environment configuration |
 | **`palette`** | `@ivy/palette` | Shared Tailwind CSS v4 OKLCH theme tokens for all Parlors |
 
+### Tasting (`tasting/`)
+*One quiet table where every compartment and belonging is verified.*
+
+All unit tests live together under `tasting/` (`@ivy/tasting`), organized by compartment and belonging (`kettle-nest/`, `kettle-express/`, `parlor-react/`, `parlor-vue/`, `parlor-svelte/`, `ledger/`, `steward/`) and powered by a unified Vitest multi-project setup—so you never have to cd into individual folders to write or run tests.
+
+```bash
+pnpm ivy test                # Run every suite
+pnpm ivy test nest           # Test only Kettle Nest
+pnpm ivy test react          # Test only Parlor React
+pnpm ivy test vue nest       # Test multiple targets together
+pnpm ivy test react --watch  # Watch mode
+pnpm ivy make:test nest billing
+```
+
 ### Steward (`steward/`)
 *Order, maintained without ceremony.*
 
@@ -85,8 +99,10 @@ Inspect the full catalog at any time with `pnpm ivy list`.
 | `pnpm ivy doctor` | Inspect Node, pnpm, `.env`, belongings, and Cellar connectivity |
 | `pnpm ivy routes [nest\|express]` | Print registered HTTP routes across Kettles |
 | `pnpm ivy serve [react\|vue\|svelte\|nest\|express\|all]` | Start Parlor and Kettle dev servers |
+| `pnpm ivy test [nest\|express\|react\|vue\|svelte\|ledger\|steward]` | Run unified unit tests from `tasting/` *(alias: `taste`)* |
 | `pnpm ivy select <react\|vue\|svelte> <nest\|express>` | Keep one Parlor + one Kettle and prune unused compartments *(alias: `prune`)* |
-| `pnpm ivy make:module <name>` | Scaffold & auto-wire a full-CRUD domain module + `*.spec.ts` tests *(alias: `make:resource`)* |
+| `pnpm ivy make:module <name>` | Scaffold & auto-wire a full-CRUD domain module + `tasting/` specs *(alias: `make:resource`)* |
+| `pnpm ivy make:test <target> <name>` | Scaffold a unit test inside `tasting/<target>/` *(alias: `make:spec`)* |
 | `pnpm ivy make:ledger <name>` | Add a Zod contract in `@ivy/ledger` *(alias: `make:contract`)* |
 | `pnpm ivy make:cellar <name>` | Add a Drizzle table in `@ivy/cellar` *(alias: `make:schema`)* |
 | `pnpm ivy make:parlor <name>` | Add TanStack Query CRUD hooks for active Parlor(s) *(alias: `make:feature`)* |
@@ -105,6 +121,12 @@ Options:
 2. **One ledger, every room.** Define validation and shapes once in `@ivy/ledger`; reuse them across React, Vue, Svelte, NestJS, and Express.
 3. **One palette, three parlors.** Adjust theme tokens once in `belongings/palette/theme.css` so every frontend carries Ivy's quiet aesthetic.
 4. **Calm verification.** Run `pnpm build`, `pnpm typecheck`, and `pnpm test` before closing a session.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE).
 
 ---
 

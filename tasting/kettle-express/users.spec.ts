@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { createApp } from './app.js';
-import type { UsersServicePort } from './modules/users/users.service.js';
+import { createApp } from '@kettle-express/app';
+import type { UsersServicePort } from '@kettle-express/modules/users/users.service';
 
 describe('kettle-express', () => {
   const mockUser = {
