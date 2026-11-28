@@ -1,14 +1,11 @@
-import { Router } from 'express';
 import {
-  createUserSchema,
   type CreateUserInput,
   type UserItemResponse,
   type UserListResponse,
+  createUserSchema,
 } from '@ivy/ledger';
-import {
-  validateBody,
-  validateUuidParam,
-} from '../../common/middleware/validate.js';
+import { Router } from 'express';
+import { validateBody, validateUuidParam } from '../../common/middleware/validate.js';
 import type { UsersServicePort } from './users.service.js';
 
 export function createUsersRouter(usersService: UsersServicePort): Router {

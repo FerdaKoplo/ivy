@@ -1,3 +1,4 @@
+import type { ApiError } from '@ivy/ledger';
 import {
   type ArgumentsHost,
   Catch,
@@ -5,7 +6,6 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import type { ApiError } from '@ivy/ledger';
 
 interface HttpJsonResponse {
   status(code: number): {
@@ -45,8 +45,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     const body: ApiError = {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-      message:
-        exception instanceof Error ? exception.message : 'Internal server error',
+      message: exception instanceof Error ? exception.message : 'Internal server error',
       code: 'INTERNAL_ERROR',
     };
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json(body);

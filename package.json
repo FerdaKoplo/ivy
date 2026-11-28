@@ -19,6 +19,8 @@
     "dev:svelte": "turbo dev --filter=@ivy/pocket --filter=@ivy/ledger --filter=@ivy/cellar --filter=@ivy/kettle-nest --filter=@ivy/parlor-svelte",
     "build": "turbo build",
     "typecheck": "turbo typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "test": "turbo test",
     "test:nest": "node steward/index.mjs test nest",
     "test:express": "node steward/index.mjs test express",
@@ -30,14 +32,17 @@
     "cellar:generate": "pnpm --filter @ivy/cellar cellar:generate",
     "cellar:migrate": "pnpm --filter @ivy/cellar cellar:migrate",
     "cellar:push": "pnpm --filter @ivy/cellar cellar:push",
+    "cellar:seed": "pnpm --filter @ivy/cellar cellar:seed",
     "cellar:studio": "pnpm --filter @ivy/cellar cellar:studio",
     "db:generate": "pnpm cellar:generate",
     "db:migrate": "pnpm cellar:migrate",
     "db:push": "pnpm cellar:push",
+    "db:seed": "pnpm cellar:seed",
     "db:studio": "pnpm cellar:studio",
     "make:module": "node steward/index.mjs make:module"
   },
   "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
     "turbo": "^2.5.0",
     "typescript": "^5.8.2"
   }

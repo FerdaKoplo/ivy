@@ -3,6 +3,7 @@ import { runDoctor } from './commands/doctor.mjs';
 import { runRoutes } from './commands/routes.mjs';
 import { runSelect } from './commands/select.mjs';
 import { runScript, runServe } from './commands/serve.mjs';
+import { runSetup } from './commands/setup.mjs';
 import { runTest } from './commands/test.mjs';
 import { makeCellar } from './generators/cellar.mjs';
 import { makeLedger } from './generators/ledger.mjs';
@@ -22,6 +23,12 @@ export const commands = [
     usage: 'doctor',
     description: 'Check Node, pnpm, .env, belongings, and Cellar DB',
     run: ({ root }) => runDoctor(root),
+  },
+  {
+    name: 'setup',
+    usage: 'setup',
+    description: 'Initialize .env, build workspace, push & seed Cellar (--dry-run)',
+    run: ({ root, dryRun }) => runSetup(root, { dryRun }),
   },
   {
     name: 'routes',
@@ -91,17 +98,15 @@ export const commands = [
     description: 'Create store (Zustand / Pinia / Svelte) in active Parlor(s)',
     run: ({ root, arg1, dryRun, parlor }) => makeStore(root, arg1, { dryRun, parlor }),
   },
-  ...['generate', 'migrate', 'push', 'studio'].map((action) => ({
+  ...['generate', 'migrate', 'push', 'seed', 'studio'].map((action) => ({
     name: `cellar:${action}`,
     aliases: [`db:${action}`],
     usage: `cellar:${action}`,
-    description: `Run Drizzle Kit "${action}" against @ivy/cellar`,
+    description: `Run "${action}" against @ivy/cellar`,
     run: ({ root }) => runScript(root, `cellar:${action}`),
   })),
 ];
 
 export function findCommand(name) {
-  return commands.find(
-    (cmd) => cmd.name === name || cmd.aliases?.includes(name),
-  );
+  return commands.find((cmd) => cmd.name === name || cmd.aliases?.includes(name));
 }

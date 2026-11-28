@@ -24,10 +24,7 @@ export function runServe(root, target = 'all') {
 
   const script = map[target];
   if (!script) {
-    fail(
-      `Unknown target "${target}"`,
-      'Use: all, nest, express, react, vue, or svelte',
-    );
+    fail(`Unknown target "${target}"`, 'Use: all, nest, express, react, vue, or svelte');
     process.exit(1);
   }
 

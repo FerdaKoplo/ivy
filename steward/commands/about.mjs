@@ -36,9 +36,7 @@ const COMPARTMENT_META = [
 ];
 
 export function runAbout(root) {
-  const pkg = JSON.parse(
-    fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
-  );
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
   const activeCompartments = COMPARTMENT_META.filter(([dir]) =>
     fs.existsSync(path.join(root, dir)),
@@ -50,9 +48,24 @@ export function runAbout(root) {
       ['Ecosystem', 'Tea Party · Ivy', 'House of Phantena root', tone.muted(pkg.name)],
       ...activeCompartments,
       ['Belonging', '@ivy/ledger', 'Shared Zod schemas & API DTOs', 'belongings/ledger'],
-      ['Belonging', '@ivy/cellar', 'Drizzle ORM + PostgreSQL 16 schemas', 'belongings/cellar'],
-      ['Belonging', '@ivy/pocket', 'Zod-validated environment settings', 'belongings/pocket'],
-      ['Belonging', '@ivy/palette', 'Shared Tailwind v4 OKLCH theme tokens', 'belongings/palette'],
+      [
+        'Belonging',
+        '@ivy/cellar',
+        'Drizzle ORM + PostgreSQL 16 schemas',
+        'belongings/cellar',
+      ],
+      [
+        'Belonging',
+        '@ivy/pocket',
+        'Zod-validated environment settings',
+        'belongings/pocket',
+      ],
+      [
+        'Belonging',
+        '@ivy/palette',
+        'Shared Tailwind v4 OKLCH theme tokens',
+        'belongings/palette',
+      ],
       ['Tasting', '@ivy/tasting', 'Unified Vitest suites for every layer', 'tasting/'],
       ['Steward', 'ivy', 'Artisan-style generators & checks', 'steward/'],
     ],

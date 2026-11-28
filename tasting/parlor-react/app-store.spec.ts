@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { healthResponseSchema } from '@ivy/ledger';
 import { ApiClientError, apiFetch } from '@parlor-react/lib/api-client';
 import { useAppStore } from '@parlor-react/stores/app-store';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 describe('parlor-react', () => {
   afterEach(() => {
@@ -34,10 +34,10 @@ describe('parlor-react', () => {
     expect(health.service).toBe('kettle-nest');
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ statusCode: 400, message: 'Validation failed' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } },
-      ),
+      new Response(JSON.stringify({ statusCode: 400, message: 'Validation failed' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
     await expect(apiFetch('/api/users')).rejects.toBeInstanceOf(ApiClientError);

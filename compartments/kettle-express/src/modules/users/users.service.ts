@@ -1,5 +1,5 @@
+import { type IvyDatabase, type UserRecord, desc, eq, users } from '@ivy/cellar';
 import type { CreateUserInput, UserDto } from '@ivy/ledger';
-import { desc, eq, users, type IvyDatabase, type UserRecord } from '@ivy/cellar';
 import { HttpError } from '../../common/errors/http-error.js';
 
 function toUserDto(record: UserRecord): UserDto {
@@ -24,10 +24,7 @@ export class UsersService implements UsersServicePort {
   constructor(private readonly db: IvyDatabase) {}
 
   async list(): Promise<{ data: UserDto[]; meta: { total: number } }> {
-    const rows = await this.db
-      .select()
-      .from(users)
-      .orderBy(desc(users.createdAt));
+    const rows = await this.db.select().from(users).orderBy(desc(users.createdAt));
 
     return {
       data: rows.map(toUserDto),

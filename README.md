@@ -59,13 +59,12 @@ A lightweight `php artisan` / `nest`-inspired CLI (`pnpm ivy`) powered by plain 
 ## Setting the Table
 
 ```bash
-cp .env.example .env
 pnpm install
 docker compose up -d
-pnpm build
-pnpm cellar:push
-pnpm ivy doctor
+pnpm ivy setup
 ```
+
+*(Or run step-by-step: `cp .env.example .env && pnpm build && pnpm cellar:push && pnpm cellar:seed && pnpm ivy doctor`.)*
 
 Starting a new project and only want one Parlor and one Kettle? Let Ivy clear the rest of the table cleanly:
 
@@ -97,6 +96,7 @@ Inspect the full catalog at any time with `pnpm ivy list`.
 | :--- | :--- |
 | `pnpm ivy about` | Present active compartments and belongings |
 | `pnpm ivy doctor` | Inspect Node, pnpm, `.env`, belongings, and Cellar connectivity |
+| `pnpm ivy setup` | Initialize `.env`, build workspace, push & seed Cellar |
 | `pnpm ivy routes [nest\|express]` | Print registered HTTP routes across Kettles |
 | `pnpm ivy serve [react\|vue\|svelte\|nest\|express\|all]` | Start Parlor and Kettle dev servers |
 | `pnpm ivy test [nest\|express\|react\|vue\|svelte\|ledger\|steward]` | Run unified unit tests from `tasting/` *(alias: `taste`)* |
@@ -107,7 +107,7 @@ Inspect the full catalog at any time with `pnpm ivy list`.
 | `pnpm ivy make:cellar <name>` | Add a Drizzle table in `@ivy/cellar` *(alias: `make:schema`)* |
 | `pnpm ivy make:parlor <name>` | Add TanStack Query CRUD hooks for active Parlor(s) *(alias: `make:feature`)* |
 | `pnpm ivy make:store <name>` | Add a store (Zustand / Pinia / Svelte) in active Parlor(s) |
-| `pnpm ivy cellar:generate \| migrate \| push \| studio` | Drizzle Kit database workflows *(aliases: `db:*`)* |
+| `pnpm ivy cellar:generate \| migrate \| push \| seed \| studio` | Drizzle Kit & Cellar seeder workflows *(aliases: `db:*`)* |
 
 Options:
 * `--dry-run` — preview changes before writing or pruning files.
@@ -120,7 +120,7 @@ Options:
 1. **Modular monolith first.** Keep domains self-contained inside `modules/<domain>` and `belongings/cellar/src/schema/`. Extract a standalone service only when a domain truly earns its own deployment.
 2. **One ledger, every room.** Define validation and shapes once in `@ivy/ledger`; reuse them across React, Vue, Svelte, NestJS, and Express.
 3. **One palette, three parlors.** Adjust theme tokens once in `belongings/palette/theme.css` so every frontend carries Ivy's quiet aesthetic.
-4. **Calm verification.** Run `pnpm build`, `pnpm typecheck`, and `pnpm test` before closing a session.
+4. **Calm verification.** Run `pnpm build`, `pnpm typecheck`, `pnpm lint`, and `pnpm test` before closing a session.
 
 ---
 

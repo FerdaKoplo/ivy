@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  createItemResponseSchema,
-  createListResponseSchema,
-} from '../common.js';
+import { createItemResponseSchema, createListResponseSchema } from '../common.js';
 
 export const userRoleSchema = z.enum(['admin', 'member']);
 export type UserRole = z.infer<typeof userRoleSchema>;

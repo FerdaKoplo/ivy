@@ -1,15 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fail, say } from '../lib/ui.mjs';
 
-const VALID_TARGETS = [
-  'nest',
-  'express',
-  'react',
-  'vue',
-  'svelte',
-  'ledger',
-  'steward',
-];
+const VALID_TARGETS = ['nest', 'express', 'react', 'vue', 'svelte', 'ledger', 'steward'];
 
 export function runTest(root, targets = [], { watch = false } = {}) {
   const cleaned = targets.filter((t) => t && t !== 'all');

@@ -1,5 +1,3 @@
-import { get } from 'svelte/store';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { healthResponseSchema } from '@ivy/ledger';
 import { ApiClientError, apiFetch } from '@parlor-svelte/lib/api-client';
 import {
@@ -8,6 +6,8 @@ import {
   kettleTarget,
   setKettleTarget,
 } from '@parlor-svelte/stores/app-store';
+import { get } from 'svelte/store';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 describe('parlor-svelte', () => {
   afterEach(() => {
@@ -40,10 +40,10 @@ describe('parlor-svelte', () => {
     expect(health.service).toBe('kettle-express');
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ statusCode: 500, message: 'Server error' }),
-        { status: 500, headers: { 'Content-Type': 'application/json' } },
-      ),
+      new Response(JSON.stringify({ statusCode: 500, message: 'Server error' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
     await expect(apiFetch('/api/users')).rejects.toBeInstanceOf(ApiClientError);

@@ -1,9 +1,6 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
-import {
-  errorHandler,
-  notFoundHandler,
-} from './common/middleware/error-handler.js';
+import { errorHandler, notFoundHandler } from './common/middleware/error-handler.js';
 import { createHealthRouter } from './modules/health/health.router.js';
 import { createUsersRouter } from './modules/users/users.router.js';
 import type { UsersServicePort } from './modules/users/users.service.js';

@@ -1,11 +1,6 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { type IvyDatabase, type UserRecord, desc, eq, users } from '@ivy/cellar';
 import type { CreateUserInput, UserDto } from '@ivy/ledger';
-import { desc, eq, users, type IvyDatabase, type UserRecord } from '@ivy/cellar';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DRIZZLE_DB } from '../../database/database.module';
 
 function toUserDto(record: UserRecord): UserDto {
@@ -24,10 +19,7 @@ export class UsersService {
   constructor(@Inject(DRIZZLE_DB) private readonly db: IvyDatabase) {}
 
   async list(): Promise<{ data: UserDto[]; meta: { total: number } }> {
-    const rows = await this.db
-      .select()
-      .from(users)
-      .orderBy(desc(users.createdAt));
+    const rows = await this.db.select().from(users).orderBy(desc(users.createdAt));
 
     return {
       data: rows.map(toUserDto),
@@ -66,9 +58,7 @@ export class UsersService {
         'code' in error &&
         (error as { code: unknown }).code === '23505'
       ) {
-        throw new ConflictException(
-          `User with email ${input.email} already exists`,
-        );
+        throw new ConflictException(`User with email ${input.email} already exists`);
       }
       throw error;
     }

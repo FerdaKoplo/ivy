@@ -1,4 +1,10 @@
 import {
+  type CreateUserInput,
+  type UserItemResponse,
+  type UserListResponse,
+  createUserSchema,
+} from '@ivy/ledger';
+import {
   Body,
   Controller,
   Delete,
@@ -10,20 +16,12 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import {
-  createUserSchema,
-  type CreateUserInput,
-  type UserItemResponse,
-  type UserListResponse,
-} from '@ivy/ledger';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { UsersService } from './users.service';
 
 @Controller('api/users')
 export class UsersController {
-  constructor(
-    @Inject(UsersService) private readonly usersService: UsersService,
-  ) {}
+  constructor(@Inject(UsersService) private readonly usersService: UsersService) {}
 
   @Get()
   async list(): Promise<UserListResponse> {
@@ -31,9 +29,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<UserItemResponse> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<UserItemResponse> {
     const user = await this.usersService.findById(id);
     return { data: user };
   }

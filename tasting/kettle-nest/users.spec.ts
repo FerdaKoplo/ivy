@@ -1,10 +1,10 @@
 import 'reflect-metadata';
-import { BadRequestException } from '@nestjs/common';
-import { describe, expect, it, vi } from 'vitest';
 import { createUserSchema } from '@ivy/ledger';
 import { ZodValidationPipe } from '@kettle-nest/common/pipes/zod-validation.pipe';
 import { UsersController } from '@kettle-nest/modules/users/users.controller';
 import type { UsersService } from '@kettle-nest/modules/users/users.service';
+import { BadRequestException } from '@nestjs/common';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('kettle-nest', () => {
   it('validates body via ZodValidationPipe', () => {
@@ -20,9 +20,9 @@ describe('kettle-nest', () => {
       role: 'member',
     });
 
-    expect(() =>
-      pipe.transform({ name: 'A', email: 'bad' }, { type: 'body' }),
-    ).toThrow(BadRequestException);
+    expect(() => pipe.transform({ name: 'A', email: 'bad' }, { type: 'body' })).toThrow(
+      BadRequestException,
+    );
   });
 
   it('delegates list and create in UsersController', async () => {

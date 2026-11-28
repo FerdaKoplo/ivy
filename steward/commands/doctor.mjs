@@ -1,37 +1,8 @@
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
-import net from 'node:net';
 import path from 'node:path';
+import { checkTcp, resolveDatabaseUrl } from '../lib/env.mjs';
 import { fail, ok, say, warn } from '../lib/ui.mjs';
-
-function readEnvFile(root) {
-  const envPath = path.join(root, '.env');
-  if (!fs.existsSync(envPath)) return {};
-  const out = {};
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eqIdx = trimmed.indexOf('=');
-    if (eqIdx === -1) continue;
-    out[trimmed.slice(0, eqIdx).trim()] = trimmed.slice(eqIdx + 1).trim();
-  }
-  return out;
-}
-
-function checkTcp(host, port, timeoutMs = 800) {
-  return new Promise((resolve) => {
-    const socket = new net.Socket();
-    const finish = (connected) => {
-      socket.destroy();
-      resolve(connected);
-    };
-    socket.setTimeout(timeoutMs);
-    socket.once('connect', () => finish(true));
-    socket.once('timeout', () => finish(false));
-    socket.once('error', () => finish(false));
-    socket.connect(port, host);
-  });
-}
 
 export async function runDoctor(root) {
   let issues = 0;
@@ -59,9 +30,7 @@ export async function runDoctor(root) {
   }
 
   for (const item of ['pocket', 'ledger', 'cellar']) {
-    const built = fs.existsSync(
-      path.join(root, `belongings/${item}/dist/index.js`),
-    );
+    const built = fs.existsSync(path.join(root, `belongings/${item}/dist/index.js`));
     if (built) {
       ok(`@ivy/${item}`, 'in order');
     } else {
@@ -76,14 +45,8 @@ export async function runDoctor(root) {
     issues++;
   }
 
-  const fileEnv = readEnvFile(root);
-  const dbUrl =
-    process.env.DATABASE_URL ??
-    fileEnv.DATABASE_URL ??
-    'postgresql://ivy:ivy_password@localhost:5432/ivy_db';
-
   try {
-    const parsed = new URL(dbUrl);
+    const parsed = new URL(resolveDatabaseUrl(root));
     const host = parsed.hostname || 'localhost';
     const port = Number(parsed.port || 5432);
     const reachable = await checkTcp(host, port);

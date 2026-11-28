@@ -37,12 +37,7 @@ export function writeOnce(root, relPath, content, { dryRun = false } = {}) {
   return true;
 }
 
-export function appendLineIfMissing(
-  root,
-  relPath,
-  line,
-  { dryRun = false } = {},
-) {
+export function appendLineIfMissing(root, relPath, line, { dryRun = false } = {}) {
   const fullPath = path.join(root, relPath);
   if (!fs.existsSync(fullPath)) {
     warn('skip', `${relPath} (file not found)`);
@@ -64,12 +59,7 @@ export function appendLineIfMissing(
   return true;
 }
 
-export function insertBeforeMarker(
-  root,
-  relPath,
-  insertions,
-  { dryRun = false } = {},
-) {
+export function insertBeforeMarker(root, relPath, insertions, { dryRun = false } = {}) {
   const fullPath = path.join(root, relPath);
   if (!fs.existsSync(fullPath)) {
     warn('skip', `${relPath} (file not found)`);
@@ -94,8 +84,7 @@ export function insertBeforeMarker(
       .map((l) => (l ? `${indent}${l}` : l))
       .join('\n');
 
-    content =
-      content.slice(0, lineStart) + formatted + '\n' + content.slice(lineStart);
+    content = `${content.slice(0, lineStart)}${formatted}\n${content.slice(lineStart)}`;
     changed = true;
   }
 

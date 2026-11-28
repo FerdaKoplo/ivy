@@ -15,7 +15,9 @@ export function App() {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-emerald-700" aria-hidden="true">◆</span>
+              <span className="text-emerald-700" aria-hidden="true">
+                ◆
+              </span>
               <h1 className="text-xl font-semibold tracking-tight">Ivy</h1>
               <Badge variant="outline">Tea Party · Parlor React</Badge>
             </div>

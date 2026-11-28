@@ -1,5 +1,5 @@
-import { Router } from 'express';
 import type { HealthResponse } from '@ivy/ledger';
+import { Router } from 'express';
 
 export function createHealthRouter(): Router {
   const router = Router();

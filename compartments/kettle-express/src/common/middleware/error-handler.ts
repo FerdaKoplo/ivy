@@ -1,5 +1,5 @@
-import type { NextFunction, Request, Response } from 'express';
 import type { ApiError } from '@ivy/ledger';
+import type { NextFunction, Request, Response } from 'express';
 import { HttpError } from '../errors/http-error.js';
 
 export function notFoundHandler(_req: Request, _res: Response, next: NextFunction): void {

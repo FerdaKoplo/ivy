@@ -15,9 +15,7 @@ export const tone = {
 
 export function header(subtitle = 'Tea Party Workspace Steward') {
   console.log('');
-  console.log(
-    `  ${tone.sage('◆')} ${tone.bold('Ivy')} ${tone.muted(`— ${subtitle}`)}`,
-  );
+  console.log(`  ${tone.sage('◆')} ${tone.bold('Ivy')} ${tone.muted(`— ${subtitle}`)}`);
   console.log('');
 }
 
@@ -51,14 +49,10 @@ export function table(headers, rows) {
   );
 
   const line = (cols, formatter = (v) => v) =>
-    `  ${cols
-      .map((val, i) => formatter(padVisible(val, widths[i])))
-      .join('   ')}`;
+    `  ${cols.map((val, i) => formatter(padVisible(val, widths[i]))).join('   ')}`;
 
   console.log(line(headers, (v) => tone.bold(tone.muted(v))));
-  console.log(
-    `  ${widths.map((w) => tone.muted('─'.repeat(w))).join('   ')}`,
-  );
+  console.log(`  ${widths.map((w) => tone.muted('─'.repeat(w))).join('   ')}`);
   for (const row of rows) {
     console.log(line(row));
   }

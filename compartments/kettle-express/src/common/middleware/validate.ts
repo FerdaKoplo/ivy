@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { z, type ZodSchema } from 'zod';
+import { type ZodSchema, z } from 'zod';
 import { HttpError } from '../errors/http-error.js';
 
 const uuidSchema = z.string().uuid('Invalid UUID parameter');
@@ -36,9 +36,7 @@ export function validateUuidParam(paramName = 'id') {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const result = uuidSchema.safeParse(req.params[paramName]);
     if (!result.success) {
-      next(
-        new HttpError(400, `Invalid ${paramName} parameter`, 'INVALID_PARAM'),
-      );
+      next(new HttpError(400, `Invalid ${paramName} parameter`, 'INVALID_PARAM'));
       return;
     }
     next();

@@ -11,9 +11,24 @@ export function makeKettleNest(root, rawName, opts = {}) {
   const names = toNames(rawName);
   const base = `compartments/kettle-nest/src/modules/${names.kebab}/${names.kebab}`;
 
-  writeOnce(root, `${base}.service.ts`, renderTemplate('nest-service.ts.tmpl', names), opts);
-  writeOnce(root, `${base}.controller.ts`, renderTemplate('nest-controller.ts.tmpl', names), opts);
-  writeOnce(root, `${base}.module.ts`, renderTemplate('nest-module.ts.tmpl', names), opts);
+  writeOnce(
+    root,
+    `${base}.service.ts`,
+    renderTemplate('nest-service.ts.tmpl', names),
+    opts,
+  );
+  writeOnce(
+    root,
+    `${base}.controller.ts`,
+    renderTemplate('nest-controller.ts.tmpl', names),
+    opts,
+  );
+  writeOnce(
+    root,
+    `${base}.module.ts`,
+    renderTemplate('nest-module.ts.tmpl', names),
+    opts,
+  );
   writeOnce(
     root,
     `tasting/kettle-nest/${names.kebab}.spec.ts`,

@@ -20,8 +20,6 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url:
-      readRootDatabaseUrl() ??
-      'postgresql://ivy:ivy_password@localhost:5432/ivy_db',
+    url: readRootDatabaseUrl() ?? 'postgresql://ivy:ivy_password@localhost:5432/ivy_db',
   },
 });

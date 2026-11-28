@@ -8,11 +8,7 @@ const rootDir = path.resolve(tastingDir, '..');
 
 const exists = (relPath: string) => fs.existsSync(path.join(rootDir, relPath));
 
-function createProject(
-  name: string,
-  includeDir: string,
-  alias?: Record<string, string>,
-) {
+function createProject(name: string, includeDir: string, alias?: Record<string, string>) {
   return {
     test: {
       name,
@@ -37,10 +33,7 @@ const projects = [
   ...(exists('compartments/kettle-express')
     ? [
         createProject('express', 'kettle-express', {
-          '@kettle-express': path.join(
-            rootDir,
-            'compartments/kettle-express/src',
-          ),
+          '@kettle-express': path.join(rootDir, 'compartments/kettle-express/src'),
         }),
       ]
     : []),
@@ -64,10 +57,7 @@ const projects = [
     ? [
         createProject('svelte', 'parlor-svelte', {
           '@': path.join(rootDir, 'compartments/parlor-svelte/src'),
-          '@parlor-svelte': path.join(
-            rootDir,
-            'compartments/parlor-svelte/src',
-          ),
+          '@parlor-svelte': path.join(rootDir, 'compartments/parlor-svelte/src'),
         }),
       ]
     : []),

@@ -1,6 +1,3 @@
-import { useState, type FormEvent } from 'react';
-import { createUserSchema, type UserRole } from '@ivy/ledger';
-import { Trash2, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,6 +9,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ApiClientError } from '@/lib/api-client';
+import { type UserRole, createUserSchema } from '@ivy/ledger';
+import { Trash2, UserPlus } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { useCreateUser, useDeleteUser, useUsers } from '../api/use-users';
 
 export function UsersPanel() {
@@ -119,11 +119,7 @@ export function UsersPanel() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={createUser.isPending}
-            >
+            <Button type="submit" className="w-full" disabled={createUser.isPending}>
               {createUser.isPending ? 'Saving...' : 'Create User'}
             </Button>
           </form>
@@ -143,8 +139,7 @@ export function UsersPanel() {
           ) : usersQuery.isError ? (
             <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               Could not reach Kettle or Cellar. Make sure PostgreSQL is running (
-              <code>docker compose up -d</code>) and run{' '}
-              <code>pnpm cellar:push</code>.
+              <code>docker compose up -d</code>) and run <code>pnpm cellar:push</code>.
             </div>
           ) : usersQuery.data?.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -153,24 +148,15 @@ export function UsersPanel() {
           ) : (
             <ul className="divide-y">
               {usersQuery.data?.data.map((user) => (
-                <li
-                  key={user.id}
-                  className="flex items-center justify-between py-3"
-                >
+                <li key={user.id} className="flex items-center justify-between py-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{user.name}</span>
-                      <Badge
-                        variant={
-                          user.role === 'admin' ? 'default' : 'secondary'
-                        }
-                      >
+                      <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                         {user.role}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
                   </div>
                   <Button
                     variant="ghost"

@@ -1,6 +1,6 @@
-import { Global, Inject, Module, type OnModuleDestroy } from '@nestjs/common';
+import { type DbConnection, type IvyDatabase, createDb } from '@ivy/cellar';
 import { parseBackendEnv } from '@ivy/pocket';
-import { createDb, type DbConnection, type IvyDatabase } from '@ivy/cellar';
+import { Global, Inject, Module, type OnModuleDestroy } from '@nestjs/common';
 
 export const DB_CONNECTION = Symbol('DB_CONNECTION');
 export const DRIZZLE_DB = Symbol('DRIZZLE_DB');
@@ -24,9 +24,7 @@ export const DRIZZLE_DB = Symbol('DRIZZLE_DB');
   exports: [DRIZZLE_DB],
 })
 export class DatabaseModule implements OnModuleDestroy {
-  constructor(
-    @Inject(DB_CONNECTION) private readonly connection: DbConnection,
-  ) {}
+  constructor(@Inject(DB_CONNECTION) private readonly connection: DbConnection) {}
 
   async onModuleDestroy(): Promise<void> {
     await this.connection.close();

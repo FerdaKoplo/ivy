@@ -11,8 +11,18 @@ export function makeKettleExpress(root, rawName, opts = {}) {
   const names = toNames(rawName);
   const base = `compartments/kettle-express/src/modules/${names.kebab}/${names.kebab}`;
 
-  writeOnce(root, `${base}.service.ts`, renderTemplate('express-service.ts.tmpl', names), opts);
-  writeOnce(root, `${base}.router.ts`, renderTemplate('express-router.ts.tmpl', names), opts);
+  writeOnce(
+    root,
+    `${base}.service.ts`,
+    renderTemplate('express-service.ts.tmpl', names),
+    opts,
+  );
+  writeOnce(
+    root,
+    `${base}.router.ts`,
+    renderTemplate('express-router.ts.tmpl', names),
+    opts,
+  );
   writeOnce(
     root,
     `tasting/kettle-express/${names.kebab}.spec.ts`,

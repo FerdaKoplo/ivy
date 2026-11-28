@@ -1,6 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
-import { say, table, tone } from "../lib/ui.mjs";
+import fs from 'node:fs';
+import path from 'node:path';
+import { say, table, tone } from '../lib/ui.mjs';
 
 function walkFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -18,22 +18,22 @@ function walkFiles(dir) {
 }
 
 function joinRoute(prefix, subPath) {
-  const cleanPrefix = prefix.replace(/^\/+|\/+$/g, "");
-  const cleanSub = subPath.replace(/^\/+|\/+$/g, "");
+  const cleanPrefix = prefix.replace(/^\/+|\/+$/g, '');
+  const cleanSub = subPath.replace(/^\/+|\/+$/g, '');
   const parts = [cleanPrefix, cleanSub].filter(Boolean);
-  return `/${parts.join("/")}`;
+  return `/${parts.join('/')}`;
 }
 
 export function collectNestRoutes(root) {
   const controllers = walkFiles(
-    path.join(root, "compartments/kettle-nest/src/modules"),
-  ).filter((file) => file.endsWith(".controller.ts"));
+    path.join(root, 'compartments/kettle-nest/src/modules'),
+  ).filter((file) => file.endsWith('.controller.ts'));
   const routes = [];
 
   for (const file of controllers) {
-    const src = fs.readFileSync(file, "utf8");
+    const src = fs.readFileSync(file, 'utf8');
     const ctrlMatch = src.match(/@Controller\(['"]([^'"]*)['"]\)/);
-    const prefix = ctrlMatch ? ctrlMatch[1] : "";
+    const prefix = ctrlMatch ? ctrlMatch[1] : '';
     const rel = path.relative(root, file);
 
     const methodRegex =
@@ -41,9 +41,9 @@ export function collectNestRoutes(root) {
 
     for (const match of src.matchAll(methodRegex)) {
       routes.push({
-        compartment: "kettle-nest",
+        compartment: 'kettle-nest',
         method: match[1].toUpperCase(),
-        path: joinRoute(prefix, match[2] ?? ""),
+        path: joinRoute(prefix, match[2] ?? ''),
         handler: `${rel}#${match[3]}`,
       });
     }
@@ -53,10 +53,10 @@ export function collectNestRoutes(root) {
 }
 
 export function collectExpressRoutes(root) {
-  const appPath = path.join(root, "compartments/kettle-express/src/app.ts");
+  const appPath = path.join(root, 'compartments/kettle-express/src/app.ts');
   if (!fs.existsSync(appPath)) return [];
 
-  const appSrc = fs.readFileSync(appPath, "utf8");
+  const appSrc = fs.readFileSync(appPath, 'utf8');
   const mountMap = new Map();
 
   for (const match of appSrc.matchAll(
@@ -66,21 +66,21 @@ export function collectExpressRoutes(root) {
   }
 
   const routers = walkFiles(
-    path.join(root, "compartments/kettle-express/src/modules"),
-  ).filter((file) => file.endsWith(".router.ts"));
+    path.join(root, 'compartments/kettle-express/src/modules'),
+  ).filter((file) => file.endsWith('.router.ts'));
 
   const routes = [];
   for (const file of routers) {
-    const src = fs.readFileSync(file, "utf8");
+    const src = fs.readFileSync(file, 'utf8');
     const fnMatch = src.match(/export function (create[A-Za-z0-9_]+Router)/);
-    const prefix = (fnMatch && mountMap.get(fnMatch[1])) ?? "";
+    const prefix = (fnMatch && mountMap.get(fnMatch[1])) ?? '';
     const rel = path.relative(root, file);
 
     for (const match of src.matchAll(
       /router\.(get|post|put|patch|delete)\(\s*['"]([^'"]*)['"]/g,
     )) {
       routes.push({
-        compartment: "kettle-express",
+        compartment: 'kettle-express',
         method: match[1].toUpperCase(),
         path: joinRoute(prefix, match[2]),
         handler: rel,
@@ -91,9 +91,9 @@ export function collectExpressRoutes(root) {
   return routes;
 }
 
-export function runRoutes(root, filter = "all") {
-  const wantNest = filter === "all" || filter === "nest";
-  const wantExpress = filter === "all" || filter === "express";
+export function runRoutes(root, filter = 'all') {
+  const wantNest = filter === 'all' || filter === 'nest';
+  const wantExpress = filter === 'all' || filter === 'express';
 
   const rows = [
     ...(wantNest ? collectNestRoutes(root) : []),
@@ -101,19 +101,14 @@ export function runRoutes(root, filter = "all") {
   ];
 
   if (rows.length === 0) {
-    say("No routes found.");
+    say('No routes found.');
     return;
   }
 
   table(
-    ["COMPARTMENT", "METHOD", "PATH", "HANDLER"],
-    rows.map((r) => [
-      r.compartment,
-      tone.sage(r.method),
-      r.path,
-      tone.muted(r.handler),
-    ]),
+    ['COMPARTMENT', 'METHOD', 'PATH', 'HANDLER'],
+    rows.map((r) => [r.compartment, tone.sage(r.method), r.path, tone.muted(r.handler)]),
   );
-  console.log("");
+  console.log('');
   say(`${rows.length} route(s) registered.`);
 }

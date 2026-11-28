@@ -1,8 +1,8 @@
-import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { healthResponseSchema } from '@ivy/ledger';
 import { ApiClientError, apiFetch } from '@parlor-vue/lib/api-client';
 import { useAppStore } from '@parlor-vue/stores/app-store';
+import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('parlor-vue', () => {
   beforeEach(() => {
@@ -39,14 +39,12 @@ describe('parlor-vue', () => {
     expect(health.service).toBe('kettle-nest');
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ statusCode: 404, message: 'Not found' }),
-        { status: 404, headers: { 'Content-Type': 'application/json' } },
-      ),
+      new Response(JSON.stringify({ statusCode: 404, message: 'Not found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      }),
     );
 
-    await expect(apiFetch('/api/users/missing')).rejects.toBeInstanceOf(
-      ApiClientError,
-    );
+    await expect(apiFetch('/api/users/missing')).rejects.toBeInstanceOf(ApiClientError);
   });
 });

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { createUserSchema, paginationQuerySchema } from '@ivy/ledger';
+import { describe, expect, it } from 'vitest';
 
 describe('@ivy/ledger', () => {
   it('validates createUserSchema and applies default role', () => {
