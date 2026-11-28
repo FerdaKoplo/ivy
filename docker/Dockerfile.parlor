@@ -1,0 +1,27 @@
+FROM node:22-alpine AS base
+RUN corepack enable pnpm
+WORKDIR /app
+
+FROM base AS pruner
+ARG PARLOR=react
+COPY . .
+RUN pnpm dlx turbo prune @ivy/parlor-${PARLOR} --docker
+
+FROM base AS installer
+COPY --from=pruner /app/out/json/ .
+RUN pnpm install --frozen-lockfile
+
+FROM base AS builder
+ARG PARLOR=react
+ARG VITE_KETTLE_URL=http://localhost:3001
+ENV VITE_KETTLE_URL=${VITE_KETTLE_URL}
+COPY --from=installer /app/ .
+COPY --from=pruner /app/out/full/ .
+RUN pnpm turbo build --filter=@ivy/parlor-${PARLOR}
+
+FROM nginx:1.27-alpine AS runner
+ARG PARLOR=react
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/compartments/parlor-${PARLOR}/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

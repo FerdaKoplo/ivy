@@ -31,6 +31,15 @@ export const healthResponseSchema = z.object({
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
+export const readinessResponseSchema = z.object({
+  status: z.enum(['ready', 'not_ready']),
+  service: z.string(),
+  database: z.enum(['up', 'down']),
+  timestamp: z.string(),
+});
+
+export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
+
 export function createListResponseSchema<T extends z.ZodTypeAny>(itemSchema: T) {
   return z.object({
     data: z.array(itemSchema),

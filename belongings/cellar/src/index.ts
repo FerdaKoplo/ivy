@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { type PostgresJsDatabase, drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema/index';
@@ -30,4 +31,16 @@ export function createDb(databaseUrl: string): DbConnection {
       await client.end();
     },
   };
+}
+
+/**
+ * Checks whether PostgreSQL responds to a lightweight readiness query.
+ */
+export async function pingDb(db: IvyDatabase): Promise<boolean> {
+  try {
+    await db.execute(sql`select 1`);
+    return true;
+  } catch {
+    return false;
+  }
 }

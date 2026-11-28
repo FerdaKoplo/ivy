@@ -23,7 +23,7 @@ This repository is Ivy's modular monolith starter—arranged not into generic fo
 | **`kettle-nest`** | `@ivy/kettle-nest` | `:3001` | NestJS 11 modular monolith — measured, structured, DI-driven |
 | **`kettle-express`** | `@ivy/kettle-express` | `:3002` | Express 5 modular monolith — swift, minimal, direct |
 
-All three Parlors share the same visual theme from `@ivy/palette` and uphold the exact same `@ivy/ledger` contract against both Kettles.
+All three Parlors share the same visual theme from `@ivy/palette` and uphold the exact same `@ivy/ledger` contract against both Kettles—both pre-wired with `/health`, `/health/ready` (PostgreSQL readiness), `helmet`, rate limiting, and structured `pino` logging.
 
 ### Belongings (`belongings/`)
 *The quiet essentials Ivy carries across every compartment.*
@@ -112,6 +112,20 @@ Inspect the full catalog at any time with `pnpm ivy list`.
 Options:
 * `--dry-run` — preview changes before writing or pruning files.
 * `--parlor <react|vue|svelte|all>` — scope `make:module`, `make:parlor`, or `make:store` to a single Parlor.
+
+---
+
+## Production Containers
+
+Multi-stage Dockerfiles powered by `turbo prune` live in `docker/`:
+
+```bash
+# Build a Kettle API container (nest or express)
+docker build -f docker/Dockerfile.kettle --build-arg KETTLE=nest -t ivy-kettle .
+
+# Build a Parlor frontend container (react, vue, or svelte)
+docker build -f docker/Dockerfile.parlor --build-arg PARLOR=react -t ivy-parlor .
+```
 
 ---
 

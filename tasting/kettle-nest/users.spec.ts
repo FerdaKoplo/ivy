@@ -1,9 +1,11 @@
 import 'reflect-metadata';
+import type { IvyDatabase } from '@ivy/cellar';
 import { createUserSchema } from '@ivy/ledger';
 import { ZodValidationPipe } from '@kettle-nest/common/pipes/zod-validation.pipe';
+import { HealthController } from '@kettle-nest/modules/health/health.controller';
 import { UsersController } from '@kettle-nest/modules/users/users.controller';
 import type { UsersService } from '@kettle-nest/modules/users/users.service';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 
 describe('kettle-nest', () => {
@@ -50,5 +52,27 @@ describe('kettle-nest', () => {
       role: 'admin',
     });
     expect(createResult.data.email).toBe('grace@example.com');
+  });
+
+  it('reports liveness and database readiness in HealthController', async () => {
+    const healthyDb = {
+      execute: vi.fn().mockResolvedValue([{ '?column?': 1 }]),
+    } as unknown as IvyDatabase;
+    const unhealthyDb = {
+      execute: vi.fn().mockRejectedValue(new Error('connection refused')),
+    } as unknown as IvyDatabase;
+
+    const healthyController = new HealthController(healthyDb);
+    expect(healthyController.check().status).toBe('ok');
+    expect(await healthyController.ready()).toMatchObject({
+      status: 'ready',
+      database: 'up',
+      service: 'kettle-nest',
+    });
+
+    const downController = new HealthController(unhealthyDb);
+    await expect(downController.ready()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 });

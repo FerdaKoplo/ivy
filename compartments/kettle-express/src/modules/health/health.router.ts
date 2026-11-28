@@ -1,7 +1,9 @@
-import type { HealthResponse } from '@ivy/ledger';
+import type { HealthResponse, ReadinessResponse } from '@ivy/ledger';
 import { Router } from 'express';
 
-export function createHealthRouter(): Router {
+export function createHealthRouter(
+  checkReadiness: () => Promise<boolean> = async () => true,
+): Router {
   const router = Router();
 
   router.get('/', (_req, res) => {
@@ -11,6 +13,17 @@ export function createHealthRouter(): Router {
       timestamp: new Date().toISOString(),
     };
     res.json(payload);
+  });
+
+  router.get('/ready', async (_req, res) => {
+    const dbUp = await checkReadiness();
+    const payload: ReadinessResponse = {
+      status: dbUp ? 'ready' : 'not_ready',
+      service: 'kettle-express',
+      database: dbUp ? 'up' : 'down',
+      timestamp: new Date().toISOString(),
+    };
+    res.status(dbUp ? 200 : 503).json(payload);
   });
 
   return router;

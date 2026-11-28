@@ -13,21 +13,40 @@ describe('kettle-express', () => {
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
 
-  function makeTestApp() {
+  function makeTestApp(checkReadiness?: () => Promise<boolean>) {
     const usersService: UsersServicePort = {
       list: vi.fn().mockResolvedValue({ data: [mockUser], meta: { total: 1 } }),
       findById: vi.fn().mockResolvedValue(mockUser),
       create: vi.fn().mockResolvedValue(mockUser),
       remove: vi.fn().mockResolvedValue(undefined),
     };
-    return createApp({ corsOrigin: '*', usersService });
+    return createApp({ corsOrigin: '*', usersService, checkReadiness });
   }
 
-  it('responds on GET /health', async () => {
+  it('responds on GET /health with Helmet security headers', async () => {
     const app = makeTestApp();
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.service).toBe('kettle-express');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('reports readiness on GET /health/ready (200 up, 503 down)', async () => {
+    const readyRes = await request(makeTestApp(async () => true)).get('/health/ready');
+    expect(readyRes.status).toBe(200);
+    expect(readyRes.body).toMatchObject({
+      status: 'ready',
+      database: 'up',
+      service: 'kettle-express',
+    });
+
+    const downRes = await request(makeTestApp(async () => false)).get('/health/ready');
+    expect(downRes.status).toBe(503);
+    expect(downRes.body).toMatchObject({
+      status: 'not_ready',
+      database: 'down',
+      service: 'kettle-express',
+    });
   });
 
   it('lists users on GET /api/users', async () => {

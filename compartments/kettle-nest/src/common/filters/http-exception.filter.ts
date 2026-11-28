@@ -23,7 +23,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const status = exception.getStatus();
       const raw = exception.getResponse();
 
-      if (typeof raw === 'object' && raw !== null && 'issues' in raw) {
+      if (
+        typeof raw === 'object' &&
+        raw !== null &&
+        ('issues' in raw || 'database' in raw)
+      ) {
         response.status(status).json(raw);
         return;
       }

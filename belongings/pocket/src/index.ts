@@ -11,6 +11,10 @@ export const backendEnvSchema = z.object({
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:5173,http://localhost:5174,http://localhost:5175'),
+  LOG_LEVEL: z
+    .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'])
+    .default('info'),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
 });
 
 export type BackendEnv = z.infer<typeof backendEnvSchema>;
